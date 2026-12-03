@@ -1,0 +1,95 @@
+# wordpress-vuln-env
+
+一个基于 Docker 的 WordPress 插件漏洞研究环境，支持自动部署 WordPress、指定版本插件安装及启用，帮助研究者快速搭建漏洞复现环境，专注于漏洞分析与复现。
+
+
+## 功能特性
+
+自动化部署：自动部署 WordPress 和 MySQL，无需手动配置数据库。
+
+版本控制：支持指定 WordPress 核心版本及插件版本。
+
+插件自动安装：自动从 WordPress 官方插件仓库下载指定版本的插件，并完成安装与启用。
+
+自动初始化：自动完成 WordPress 安装流程，无需手动访问安装向导。
+
+环境隔离：基于 Docker Compose 管理服务及持久化数据，方便环境重建。
+
+## 快速启动
+
+1. 配置环境
+
+确保本机已安装 Docker 和 Docker Compose。
+
+克隆项目：
+
+```bash
+git clone https://github.com/Apursuit/wordpress-vuln-env.git
+cd wordpress-vuln-env
+```
+
+复制配置文件：
+
+```bash
+cp .env.example .env
+```
+
+修改 .env 配置文件：
+
+```yml
+# Host IP（宿主机 IP，用于从外部浏览器访问 WordPress）
+HOST_IP=192.168.1.111
+
+# WordPress 管理员账户
+WP_ADMIN_USER=admin
+WP_ADMIN_PASSWORD=123456
+WP_ADMIN_EMAIL=admin@example.com
+
+# WordPress 版本
+WORDPRESS_VERSION=6.4.0
+
+# 漏洞插件
+PLUGIN_NAME=
+PLUGIN_VERSION=
+```
+
+如果不需要自动安装插件，PLUGIN_NAME 和 PLUGIN_VERSION 可以留空。
+
+2. 启动环境
+
+快速启动容器，默认管理员账户为 admin，默认密码为 123456，可通过 .env 自定义，观察 wordpress 启动日志打印初始化完成，即可访问 `http://ip:8080` 。
+
+```bash
+docker compose up -d --build
+```
+
+查看 WordPress 初始化日志：
+
+```bash
+docker compose logs -f wordpress
+```
+
+等待日志出现初始化完成提示，即可访问 `http://HOST_IP:8080`
+
+
+3. 下载插件源码
+
+从 WordPress 官方插件仓库下载指定版本的插件源码，结合 CVE 漏洞描述分析插件代码，定位潜在漏洞点。将变量替换为目标插件的 slug 和版本号。
+
+```bash
+PLUGIN_NAME=plugin-name
+PLUGIN_VERSION=1.2.3
+curl -fsSL -o plugin.zip https://downloads.wordpress.org/plugin/${PLUGIN_NAME}.${PLUGIN_VERSION}.zip
+```
+
+4. 停止环境
+
+停止容器并删除所有持久化数据：
+
+```bash
+docker compose down -v
+```
+
+本项目仅用于授权的安全研究、漏洞分析与漏洞复现。漏洞研究环境可能包含已知安全缺陷及不安全的默认配置，请勿将其暴露在公网或生产网络中。使用者应自行承担因不当部署或使用造成的风险。
+
+License: MIT
